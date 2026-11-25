@@ -35,4 +35,22 @@
     <string name="vault_no_lock">Auf diesem Handy ist weder Fingerabdruck noch Displaysperre eingerichtet.</string>
     <string name="vault_invalidated">Ein neuer Fingerabdruck wurde eingerichtet, deshalb sind die gespeicherten Passwörter gelöscht. Bitte einmal neu anmelden.</string>
     <string name="vault_failed">Entsperren fehlgeschlagen: %1$s</string>
+
+    <string name="review_title">TripAtlas bewerten?</string>
+    <string name="review_text">Eine Bewertung im Play Store hilft anderen, die App zu finden. Stört dich etwas oder fehlt etwas? Dann schreib es mir direkt.</string>
+    <string name="review_rate">Im Play Store bewerten</string>
+    <string name="review_bothers">Mich stört etwas</string>
+    <string name="review_later">Später</string>
+    <string name="review_feedback_title">Was stört dich?</string>
+    <string name="review_feedback_text">Tipp an, was am besten passt, und schreib ein paar Worte dazu.</string>
+    <string name="review_reason_bug">Fehler</string>
+    <string name="review_reason_missing">Etwas fehlt</string>
+    <string name="review_reason_complicated">Zu umständlich</string>
+    <string name="review_reason_other">Anderes</string>
+    <string name="review_message">Deine Nachricht</string>
+    <string name="review_message_hint">Was ist passiert, was fehlt dir?</string>
+    <string name="review_note">Öffnet dein E-Mail-Programm mit dieser Nachricht. Dazu kommen nur App-Version, Android-Version und Gerätetyp.</string>
+    <string name="review_open_mail">E-Mail öffnen</string>
+    <string name="review_mail_subject">TripAtlas – Rückmeldung</string>
+    <string name="review_no_mail_app">Kein E-Mail-Programm gefunden. Deine Nachricht liegt in der Zwischenablage – schick sie bitte an %1$s.</string>
 </resources>

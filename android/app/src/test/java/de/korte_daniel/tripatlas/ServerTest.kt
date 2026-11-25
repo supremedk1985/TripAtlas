@@ -31,6 +31,38 @@ class ServerTest {
         assertFalse(Server.sameOrigin("http://a.example.com", "https://a.example.com"))
     }
 
+    @Test fun signInAndSetupAreNotSignedInPages() {
+        val server = "http://192.168.1.10:8097"
+        assertTrue(Server.signedInPage("http://192.168.1.10:8097/", server))
+        assertTrue(Server.signedInPage("http://192.168.1.10:8097/diary?trip=3", server))
+        assertTrue(Server.signedInPage("http://192.168.1.10:8097/visited", server))
+        assertFalse(Server.signedInPage("http://192.168.1.10:8097/login?next=%2F", server))
+        assertFalse(Server.signedInPage("http://192.168.1.10:8097/login", server))
+        assertFalse(Server.signedInPage("http://192.168.1.10:8097/setup", server))
+        assertFalse(Server.signedInPage("https://de.wikipedia.org/wiki/Brest", server))
+        assertFalse(Server.signedInPage(null, server))
+    }
+
+    @Test fun sessionCookieMeansSignedIn() {
+        assertTrue(Server.hasSession("theme=dark; tripatlas_session=abc123"))
+        assertTrue(Server.hasSession("tripatlas_session=abc123"))
+        assertFalse(Server.hasSession("theme=dark"))
+        assertFalse(Server.hasSession("tripatlas_session="))
+        assertFalse(Server.hasSession("other_tripatlas_session_x=1"))
+        assertFalse(Server.hasSession(null))
+    }
+
+    @Test fun withoutACookieTheServerIsNotEvenAsked() {
+        // An address nothing listens on: with a session cookie this would time out, without one it must not be tried
+        assertFalse(Server.sessionValid("http://127.0.0.1:9", "theme=dark"))
+        assertFalse(Server.sessionValid("http://127.0.0.1:9", null))
+    }
+
+    @Test fun pagesDifferOnlyBeforeTheFragment() {
+        assertEquals(Server.page("http://a.example.com/?trip=3#x"), Server.page("http://a.example.com/?trip=3"))
+        assertFalse(Server.page("http://a.example.com/?trip=3") == Server.page("http://a.example.com/?trip=5"))
+    }
+
     @Test fun healthOfTripAtlasGivesTheVersion() {
         assertEquals("0.2.0", Server.parseHealth("""{"ok":true,"version":"0.2.0"}"""))
         assertEquals("1.0", Server.parseHealth("""{ "version": "1.0", "ok" : true }"""))

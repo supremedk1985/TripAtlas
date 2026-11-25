@@ -36,4 +36,22 @@
     <string name="vault_no_lock">This phone has neither a fingerprint nor a screen lock set up.</string>
     <string name="vault_invalidated">A new fingerprint was added, so the saved passwords were deleted. Please sign in once again.</string>
     <string name="vault_failed">Unlocking failed: %1$s</string>
+
+    <string name="review_title">Rate TripAtlas?</string>
+    <string name="review_text">A rating on the Play Store helps others find the app. Is something bothering you or missing? Then write to me directly.</string>
+    <string name="review_rate">Rate on the Play Store</string>
+    <string name="review_bothers">Something bothers me</string>
+    <string name="review_later">Later</string>
+    <string name="review_feedback_title">What bothers you?</string>
+    <string name="review_feedback_text">Tap what fits best and add a few words.</string>
+    <string name="review_reason_bug">Bug</string>
+    <string name="review_reason_missing">Something is missing</string>
+    <string name="review_reason_complicated">Too complicated</string>
+    <string name="review_reason_other">Something else</string>
+    <string name="review_message">Your message</string>
+    <string name="review_message_hint">What happened, what are you missing?</string>
+    <string name="review_note">Opens your email app with this message. Only the app version, Android version and device model are added.</string>
+    <string name="review_open_mail">Open email</string>
+    <string name="review_mail_subject">TripAtlas – feedback</string>
+    <string name="review_no_mail_app">No email app found. Your message is on the clipboard – please send it to %1$s.</string>
 </resources>

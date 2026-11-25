@@ -17,8 +17,11 @@ android {
         applicationId = "de.korte_daniel.tripatlas"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
+        // Where "Something bothers me" sends its email. From local.properties (FEEDBACK_EMAIL), never committed;
+        // without it the button opens the issue page on GitHub instead.
+        buildConfigField("String", "FEEDBACK_EMAIL", "\"" + (local.getProperty("FEEDBACK_EMAIL") ?: "").trim() + "\"")
     }
 
     signingConfigs {
@@ -45,7 +48,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 

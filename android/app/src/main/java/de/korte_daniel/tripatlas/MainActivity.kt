@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.fragment.app.FragmentActivity
 import de.korte_daniel.tripatlas.ui.AtlasScreen
+import de.korte_daniel.tripatlas.ui.ReviewDialogs
 import de.korte_daniel.tripatlas.ui.SetupScreen
 
 /**
@@ -27,6 +28,7 @@ import de.korte_daniel.tripatlas.ui.SetupScreen
  */
 class MainActivity : FragmentActivity() {
     private lateinit var settings: Settings
+    private lateinit var review: ReviewPrompt
     private var server by mutableStateOf<String?>(null)
     private var changing by mutableStateOf(false)
 
@@ -34,6 +36,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         settings = Settings(this)
+        review = ReviewPrompt.get(this)
         server = settings.server
         handle(intent)
         setContent {
@@ -59,10 +62,18 @@ class MainActivity : FragmentActivity() {
                         onCancel = if (s != null) ({ changing = false }) else null,
                     )
                 } else {
-                    AtlasScreen(s, onChangeServer = { changing = true })
+                    // The rating prompt: "used" after a few pages while signed in, offered when the page has loaded on a later visit
+                    AtlasScreen(s, onChangeServer = { changing = true }, reviewDue = review::due, onUsed = review::succeeded,
+                        onQuiet = { review.offer() })
+                    ReviewDialogs(review)
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        review.start()
     }
 
     override fun onStop() {

@@ -55,13 +55,17 @@ import de.korte_daniel.tripatlas.Server
 import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** How many different pages opened while signed in make a visit count as "really used" (for the rating prompt). */
+private const val USED_AFTER_PAGES = 3
+
 /**
  * The TripAtlas web interface of [server]. Pages of the server stay in the app, everything else (Wikipedia, OpenStreetMap,
  * Immich) opens in the browser. The bridge `window.TripAtlasApp` is only offered while a page of the server is loaded.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun AtlasScreen(server: String, onChangeServer: () -> Unit) {
+fun AtlasScreen(server: String, onChangeServer: () -> Unit, reviewDue: () -> Boolean = { false }, onUsed: () -> Unit = {},
+                onQuiet: () -> Unit = {}) {
     val activity = LocalActivity.current as FragmentActivity
     var webView by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -81,6 +85,24 @@ fun AtlasScreen(server: String, onChangeServer: () -> Unit) {
     val vault = remember(server) { AccountVault(activity, server) }
     var offer by remember { mutableStateOf<Triple<String, String, String>?>(null) }   // username, name, password
     val bridgeOpen = remember { AtomicBoolean(false) }
+    // For the rating prompt (ReviewPrompt): the different pages opened in this visit while signed in (the same address
+    // comes several times -- the web interface rewrites its history entry), and whether the quiet moment was tried
+    val visited = remember { java.util.Collections.synchronizedSet(HashSet<String>()) }
+    val quietTried = remember { AtomicBoolean(false) }
+    // The session cookie alone does not mean signed in: the server may have ended the session, and the page then opens
+    // as "/" and turns into "/login" only once its script has asked -- on a slow phone seconds later.
+    fun cookies(): String? = CookieManager.getInstance().getCookie(server)
+    // A quiet moment: the first page of a visit is there and the server confirms the session. Asked only when the prompt
+    // is due at all (no request otherwise), once per visit, and never over the sign-in page.
+    fun quietCheck(view: WebView) {
+        if (!reviewDue()) return
+        val held = cookies()
+        Thread {
+            val valid = Server.sessionValid(server, held)
+            view.postDelayed({ if (valid && loadError == null && Server.signedInPage(view.url, server)) onQuiet() }, 1500)
+        }.start()
+    }
+
     fun toast(text: String) = Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
 
     offer?.let { (username, name, password) ->
@@ -135,6 +157,14 @@ fun AtlasScreen(server: String, onChangeServer: () -> Unit) {
 
                             override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                                 canGoBack = view.canGoBack()
+                                // The third signed-in page in one visit counts as "really used" (not the sign-in page)
+                                if (url != null && Server.signedInPage(url, server) && Server.hasSession(cookies())) {
+                                    if (visited.add(Server.page(url)) && visited.size == USED_AFTER_PAGES) onUsed()
+                                }
+                            }
+
+                            override fun onPageFinished(view: WebView, url: String?) {
+                                if (Server.signedInPage(url, server) && quietTried.compareAndSet(false, true)) quietCheck(view)
                             }
 
                             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {

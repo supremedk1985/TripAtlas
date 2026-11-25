@@ -77,3 +77,22 @@ def hochladen(aab, spur="production", status="draft"):
 
 if __name__ == "__main__" and sys.argv[1:2] == ["hochladen"]:
     hochladen(sys.argv[2], *sys.argv[3:])
+
+
+def buendel(aab, spur="production", status="completed"):
+    """Nur das Bündel und die Freigabe mit den Versionshinweisen aus neu.json -- Store-Texte und Bilder bleiben, wie sie sind
+    (für Fassungen, an denen sich am Eintrag nichts ändert; seit 25.11.2026)."""
+    hier = os.path.dirname(os.path.abspath(__file__))
+    e = anfrage("POST", f"{API}/edits")["id"]
+    with open(aab, "rb") as f:
+        b = anfrage("POST", f"{UPLOAD}/edits/{e}/bundles?uploadType=media", f.read(), "application/octet-stream")
+    print("Bündel hochgeladen, versionCode", b["versionCode"])
+    neu = json.load(open(f"{hier}/neu.json"))
+    if isinstance(neu, dict): neu = [{"language": s, "text": t} for s, t in neu.items()]
+    anfrage("PUT", f"{API}/edits/{e}/tracks/{spur}", {"track": spur, "releases": [{
+        "versionCodes": [str(b["versionCode"])], "status": status, "releaseNotes": neu}]})
+    print("Freigabe auf", spur, "als", status)
+    print("Bestätigt:", anfrage("POST", f"{API}/edits/{e}:commit").get("id"))
+
+if __name__ == "__main__" and sys.argv[1:2] == ["buendel"]:
+    buendel(sys.argv[2], *sys.argv[3:])

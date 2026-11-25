@@ -20,6 +20,9 @@ The release build is signed with the key named in `local.properties` (`RELEASE_S
 `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`); without these it falls back to the debug key. Keys never go into the
 repository.
 
+`FEEDBACK_EMAIL=…` in `local.properties` is where *Something bothers me* (the rating prompt) sends its email; without
+it that button opens the issue page on GitHub. The address is not part of the repository either.
+
 ## Layout
 
 | | |
@@ -27,6 +30,7 @@ repository.
 | `MainActivity.kt` | first start / "Change server" → `SetupScreen`, otherwise `AtlasScreen` |
 | `Server.kt` | turns what the user typed into addresses (https first, then http), checks `GET /api/health` |
 | `ui/AtlasScreen.kt` | the WebView: own pages stay in the app, other links open in the browser; bridge `window.TripAtlasApp` only while a page of the server is loaded |
+| `ReviewPrompt.kt`, `ReviewRule.kt`, `ui/ReviewDialogs.kt` | asks once for a Play Store rating (rule: 7 days, 5 starts, real use = three different pages in one visit while signed in; only when installed from the Play Store), with the feedback form that opens the user's mail app |
 | `AccountVault.kt` | saved passwords, AES-GCM with a keystore key that needs the fingerprint or screen lock; per server |
 
 The launcher shortcut (long press on the icon) and the menu entry "Change server…" in the web interface (shown only

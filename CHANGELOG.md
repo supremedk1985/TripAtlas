@@ -6,6 +6,10 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ## [Unreleased]
 
 ### Added
+- Android app 1.0.1: asks once for a Play Store rating – after a week and five starts at the earliest, only when
+  installed from the Play Store, only after the app was really used (three different pages in one visit while signed
+  in) and never over the sign-in page; *Something bothers me* opens a short form
+  and then the user's own email app (the app sends nothing itself). *Later* asks once more after 30 days, then never
 - Android app (`android/`, Google Play `de.korte_daniel.tripatlas`): connects to your own server (checks
   `/api/health`, https first, warns about plain http), shows the web interface, switches accounts with the
   fingerprint, file picker for imports, full screen; privacy policy in `docs/privacy.md`

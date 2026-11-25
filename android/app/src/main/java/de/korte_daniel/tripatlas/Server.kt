@@ -40,6 +40,41 @@ object Server {
 
     fun sameOrigin(a: String, b: String) = origin(a) != null && origin(a) == origin(b)
 
+    /**
+     * A page of [server] that only a signed-in user sees -- everything except the sign-in page and the first-run setup.
+     * (The rating prompt counts these as "really used" and never appears over the sign-in page.)
+     */
+    /** The server's session cookie is among [cookies] (the header value `a=1; b=2` the WebView holds for the server). */
+    fun hasSession(cookies: String?): Boolean =
+        cookies.orEmpty().split(';').any { it.trim().startsWith("$SESSION_COOKIE=") && it.trim().length > SESSION_COOKIE.length + 1 }
+
+    /** Name of the session cookie the TripAtlas server sets on sign-in (server/tripatlas/auth/deps.py). */
+    const val SESSION_COOKIE = "tripatlas_session"
+
+    /**
+     * Asks [server] whether [cookies] still hold a valid session (`GET /api/auth/me`: 200 or 401). A cookie alone does
+     * not say so -- the server may have ended the session long ago. Blocking, so never on the main thread; false on any error.
+     */
+    fun sessionValid(server: String, cookies: String?): Boolean {
+        if (!hasSession(cookies)) return false
+        return runCatching {
+            val c = URL(server.trimEnd('/') + "/api/auth/me").openConnection() as HttpURLConnection
+            c.connectTimeout = 5000; c.readTimeout = 5000; c.instanceFollowRedirects = false
+            c.setRequestProperty("Cookie", cookies)
+            c.setRequestProperty("Accept", "application/json")
+            try { c.responseCode == 200 } finally { c.disconnect() }
+        }.getOrDefault(false)
+    }
+
+    /** The page without its fragment -- two addresses that differ only after `#` are the same page. */
+    fun page(url: String): String = url.substringBefore('#')
+
+    fun signedInPage(url: String?, server: String): Boolean {
+        if (url == null || !sameOrigin(url, server)) return false
+        val path = runCatching { java.net.URI(url).path }.getOrNull().orEmpty()
+        return !(path == "/login" || path.startsWith("/login/") || path == "/setup" || path.startsWith("/setup/"))
+    }
+
     /** `GET /api/health` answers `{"ok":true,"version":"0.2.0"}`; anything else is not TripAtlas. Returns the version. */
     fun parseHealth(body: String): String? {
         if (!Regex("\"ok\"\\s*:\\s*true").containsMatchIn(body)) return null
