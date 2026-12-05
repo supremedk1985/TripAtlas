@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
@@ -63,6 +63,19 @@ def create_app(start_jobs: bool = True) -> FastAPI:
     @app.exception_handler(TraccarError)
     async def traccar_error(_: Request, e: TraccarError):
         return JSONResponse({"detail": str(e)}, status_code=502)
+
+    if cfg.https_url:
+        https_base = cfg.https_url.rstrip("/")
+
+        @app.middleware("http")
+        async def to_https(request: Request, call_next):
+            # A browser on the plain-http address could not sign in (secure cookie): send pages to the HTTPS address.
+            # A reverse proxy in front says X-Forwarded-Proto: https. The API stays as it is (apps check /api/health).
+            plain = request.url.scheme != "https" and request.headers.get("x-forwarded-proto") != "https"
+            if plain and request.method in ("GET", "HEAD") and not request.url.path.startswith("/api/"):
+                query = f"?{request.url.query}" if request.url.query else ""
+                return RedirectResponse(https_base + request.url.path + query, status_code=307)
+            return await call_next(request)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):

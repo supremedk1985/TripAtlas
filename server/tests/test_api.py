@@ -810,3 +810,26 @@ def test_api_docs_on_request(tmp_path, monkeypatch):
             assert "/api/health" in c.get("/api/openapi.json").json()["paths"]
     finally:
         config.get_config.cache_clear()
+
+
+def test_https_url_redirects_pages_only(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from tripatlas import config
+
+    monkeypatch.setenv("TRIPATLAS_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("TRIPATLAS_WEB_DIR", "")
+    monkeypatch.setenv("TRIPATLAS_HTTPS_URL", "https://atlas.example:8463/")
+    config.get_config.cache_clear()
+    try:
+        from tripatlas.main import create_app
+
+        with TestClient(create_app(start_jobs=False), base_url="http://192.168.1.2:8097") as c:
+            r = c.get("/trips/3?x=1", follow_redirects=False)
+            assert r.status_code == 307 and r.headers["location"] == "https://atlas.example:8463/trips/3?x=1"
+            assert c.get("/api/health", follow_redirects=False).status_code == 200  # apps keep the API over http
+            behind_proxy = c.get("/", headers={"X-Forwarded-Proto": "https"}, follow_redirects=False)
+            assert behind_proxy.status_code != 307
+            assert c.post("/trips/3", follow_redirects=False).status_code != 307  # only GET/HEAD are redirected
+    finally:
+        config.get_config.cache_clear()

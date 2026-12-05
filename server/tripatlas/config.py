@@ -22,6 +22,9 @@ class Config(BaseSettings):
     # Interactive API documentation at /api/docs and /api/openapi.json. Off by default: it lists every endpoint to
     # anyone who can reach the server; turn it on for development.
     api_docs: bool = False
+    # The HTTPS address of this server (e.g. https://tripatlas.example:8443). When set, pages requested over plain
+    # http are redirected there — sign-in needs it when secure_cookies is on. /api/ stays reachable over http for apps.
+    https_url: str = ""
     session_days: int = 30
     sync_interval_minutes: int = 5
     # Directory with the built web UI (served at /). Empty: API only.

@@ -17,6 +17,8 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
   explains an empty photo layer, the profile and the user list say why
 
 ### Added
+- `TRIPATLAS_HTTPS_URL`: pages opened over plain http are redirected to the HTTPS address (with secure cookies a
+  browser cannot sign in over http); `/api/` is left alone so apps can still check the server
 - Android app 1.0.1: asks once for a Play Store rating – after a week and five starts at the earliest, only when
   installed from the Play Store, only after the app was really used (three different pages in one visit while signed
   in) and never over the sign-in page; *Something bothers me* opens a short form
