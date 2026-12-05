@@ -145,6 +145,8 @@ export default {
 	style_light: 'Light',
 	style_dark: 'Dark',
 	photos_unavailable: 'Photos are not available right now (Immich not reachable).',
+	photos_limited_empty:
+		'No photos here: without your own Immich key you see only the photos of the trips you can see. Add your key under Settings → Profile.',
 	no_trips_title: 'No trips yet',
 	no_trips_text:
 		'Trips appear here once a tracker has been away from home overnight. New positions are fetched every few minutes; imports are processed right away.',
@@ -222,7 +224,9 @@ export default {
 	new_password: 'New password',
 	own_immich_key: 'Your own Immich access',
 	own_immich_key_hint:
-		'Optional. With your own Immich API key you see your photos and those shared with you. Without one, the household key is used.',
+		'Optional. With your own Immich API key you see your photos and those shared with you, and you can delete your own. Without one, the household key is used.',
+	photos_limited_hint:
+		'Right now you use the household key: you see the photos of the trips you can see, and you cannot delete photos.',
 	stored_keep: '•••••• (stored — leave empty to keep)',
 	api_key: 'API key',
 	video_hint: 'Videos may stutter on a weak connection',
@@ -327,6 +331,8 @@ export default {
 	sees_trackers: 'Sees',
 	can_see_live: 'May see live positions',
 	child_hint: 'Children see a simplified, read-only view with child-friendly texts and never see where someone is right now.',
+	user_photos_limited:
+		'No Immich key of their own: sees only the photos of the trips shown to them and cannot delete photos. Their own key goes under Settings → Profile.',
 	reset_password: 'New password',
 	new_password_for: 'New password for {name} (at least 8 characters):',
 	password_too_short: 'The password must be at least 8 characters long.',

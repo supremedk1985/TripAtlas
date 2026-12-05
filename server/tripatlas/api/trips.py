@@ -227,6 +227,7 @@ def _save_choice(db: Session, t: Trip, user: User, no_photos: bool, excluded: li
     # photo count, cover and the names of places come from the photos: let the next round recompute the trips
     db.get(Tracker, t.tracker_id).dirty = True
     db.commit()
+    photo_service.forget_visible()  # accounts limited to their trips see the choice at once
     jobs.trigger()
     return {"no_photos": no_photos, "excluded": len(excluded)}
 

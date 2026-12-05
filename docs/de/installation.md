@@ -58,7 +58,8 @@ TripAtlas braucht ein Traccar-Konto, das eure Geräte **sehen** darf. Empfohlen:
 3. Fotos von Partnern, mit denen ihr in Immich teilt, sind automatisch dabei.
 
 Jedes Familienmitglied kann später im Profil einen **eigenen** Schlüssel hinterlegen und sieht dann genau seine Fotos.
-Ohne eigenen Schlüssel nutzen alle (auch Kinder) den Schlüssel aus dem Assistenten.
+Ohne eigenen Schlüssel gilt der Schlüssel aus dem Assistenten: Der Administrator sieht alle seine Fotos, alle anderen
+(auch Kinder) nur die Fotos der Reisen, die sie sehen dürfen, und sie können keine Fotos löschen.
 
 ## 4. Der Einrichtungsassistent
 

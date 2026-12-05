@@ -104,6 +104,8 @@ are adjustable under *Settings → Household*. The rules and the real cases behi
 | See trips of assigned trackers | all | ✓ | ✓ |
 | Live positions, ongoing trips | ✓ | ✓ (can be turned off) | ✗ (can be turned on) |
 | Titles, notes, imports | ✓ | ✓ | ✗ |
+| Photos, without an own Immich key | all of the household key | only those of their trips | only those of their trips |
+| Delete photos (in Immich) | ✓ | only with an own Immich key | ✗ |
 | Users, trackers, connections | ✓ | ✗ | ✗ |
 | Interface | full | full | simplified "kids" view |
 

@@ -5,6 +5,15 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 
 ## [Unreleased]
 
+### Changed
+- **Photos without an own Immich key are limited to the account's trips.** An account that borrows the household's
+  Immich key (every account except the administrator, unless it has its own key) sees only the photos of the trips it
+  may see — on the map, in *Where I've been* and in the viewer — and cannot delete photos. Before, it saw every
+  geotagged photo of the household key, also from home, and could move them to Immich's trash. The server checks the
+  photo id on every photo request (thumbnail in every size, info, EXIF, video, video marks) and answers 404 outside
+  those trips; `/api/auth/me` and `/api/users` tell `photos_limited`, `/api/photos/markers` tells `limited`. The map
+  explains an empty photo layer, the profile and the user list say why
+
 ### Added
 - Android app 1.0.1: asks once for a Play Store rating – after a week and five starts at the earliest, only when
   installed from the Play Store, only after the app was really used (three different pages in one visit while signed

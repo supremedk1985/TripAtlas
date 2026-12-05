@@ -37,19 +37,39 @@ _ASSET_ID = re.compile(r"^[0-9a-f-]{36}$")
 _IMMUTABLE = {"Cache-Control": "private, max-age=2592000, immutable"}
 
 
+def _photo_id(db: Session, user: User, asset_id: str) -> str:
+    """A valid asset id this user may open — else 400 or 404. An account limited to its trips (it borrows the
+    household's Immich key, see services/photos.py) gets 404 for every photo outside them: not 403, which would
+    confirm that the photo exists. Asked before any cache, so a copy fetched for someone else is no way round."""
+    if not _ASSET_ID.match(asset_id):
+        raise HTTPException(400, "Invalid request")
+    try:
+        visible = photo_service.may_see(db, user, asset_id)
+    except ImmichError as e:
+        raise HTTPException(502, str(e)) from e
+    if not visible:
+        raise HTTPException(404, "Photo not found")
+    return asset_id
+
+
 @router.get("/api/photos/markers")
 def markers(request: Request, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """Every geotagged photo the user can see in Immich: [[id, lat, lon], …] — compact, the map clusters them.
-    Photos taken on board an aircraft are left out: their positions are places nobody visited.
+    Photos taken on board an aircraft are left out: their positions are places nobody visited. `limited`: this
+    account sees only the photos of its trips (no Immich key of its own).
 
     Answers with an ETag: a phone that already has the same list gets 304 instead of a megabyte again."""
     in_flight = flight_service.airborne_ids(db)
+    limited = photo_service.limited(user)
     try:
         marks = photo_service.markers(db, user)
     except ImmichError as e:
-        return {"markers": [], "error": str(e)}
+        return {"markers": [], "limited": limited, "error": str(e)}
     body = json.dumps(
-        {"markers": [[m["id"], round(m["lat"], 5), round(m["lon"], 5)] for m in marks if m["id"] not in in_flight]},
+        {
+            "markers": [[m["id"], round(m["lat"], 5), round(m["lon"], 5)] for m in marks if m["id"] not in in_flight],
+            "limited": limited,
+        },
         separators=(",", ":"),
     ).encode()
     # the account is part of the tag: two accounts on one phone never share a cached list
@@ -64,8 +84,9 @@ def markers(request: Request, db: Session = Depends(get_db), user: User = Depend
 def thumbnail(
     asset_id: str, size: str = "thumbnail", db: Session = Depends(get_db), user: User = Depends(current_user)
 ):
-    if not _ASSET_ID.match(asset_id) or size not in ("thumbnail", "medium", "preview", "fullsize"):
+    if size not in ("thumbnail", "medium", "preview", "fullsize"):
         raise HTTPException(400, "Invalid request")
+    _photo_id(db, user, asset_id)  # before the cache: limited accounts share the household key's copies
     key = photo_service.key_id(db, user) if size == "medium" else ""
     if size == "medium" and (data := medium.get(key, asset_id)) is not None:
         return Response(data, media_type="image/webp", headers=_IMMUTABLE)
@@ -90,9 +111,16 @@ def thumbnail(
 @router.delete("/api/photos/{asset_id}", status_code=204)
 def delete_photo(asset_id: str, db: Session = Depends(get_db), user: User = Depends(require_editor)):
     """Delete a photo or video — in Immich itself, with the user's Immich access. It goes to Immich's trash and can be
-    restored there (30 days by default). The web app asks twice before it calls this."""
+    restored there (30 days by default). The web app asks twice before it calls this. Accounts that borrow the
+    household's Immich key may not: the photos are someone else's."""
     if not _ASSET_ID.match(asset_id):
         raise HTTPException(400, "Invalid request")
+    if photo_service.limited(user):
+        raise HTTPException(
+            403,
+            "This account uses the household's Immich access: it shows the photos of your trips, but cannot delete "
+            "any. With your own Immich key (Settings → Profile) you can delete your own photos.",
+        )
     client = photo_service.client_for(db, user)
     db.close()  # no database connection while waiting for Immich
     try:
@@ -112,8 +140,7 @@ def delete_photo(asset_id: str, db: Session = Depends(get_db), user: User = Depe
 @router.get("/api/photos/{asset_id}/info")
 def photo_info(asset_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """What the viewer shows under a photo and behind its i button: when, where, with what, how big."""
-    if not _ASSET_ID.match(asset_id):
-        raise HTTPException(400, "Invalid request")
+    _photo_id(db, user, asset_id)
     with photo_service.client_for(db, user) as c:
         a = c.asset(asset_id)
     x = a.get("exifInfo") or {}
@@ -151,8 +178,7 @@ def photo_info(asset_id: str, db: Session = Depends(get_db), user: User = Depend
 @router.get("/api/photos/{asset_id}/exif")
 def photo_exif(asset_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """All EXIF tags from the file itself, for the viewer's "everything in the file" list."""
-    if not _ASSET_ID.match(asset_id):
-        raise HTTPException(400, "Invalid request")
+    _photo_id(db, user, asset_id)
     with photo_service.client_for(db, user) as c:
         return {"tags": c.exif_tags(asset_id)}
 
@@ -170,6 +196,13 @@ _IS_VIDEO_MAX = 50_000
 def photo_kinds(body: KindsIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """Which of these assets are videos — for the overview grid, which shows many entries at once."""
     ids = [i for i in dict.fromkeys(body.ids) if _ASSET_ID.match(i)]
+    if photo_service.limited(user):
+        # only photos of the account's trips; the kinds remembered for other accounts tell nothing about the rest
+        try:
+            visible = photo_service.visible_photos(db, user)
+        except ImmichError:
+            visible = {}
+        ids = [i for i in ids if i in visible]
     unknown = [i for i in ids if i not in _IS_VIDEO]
     if unknown:
         with photo_service.client_for(db, user) as c, ThreadPoolExecutor(max_workers=8) as pool:
@@ -193,8 +226,7 @@ def video_check(db: Session = Depends(get_db), _: User = Depends(current_user)):
 @router.get("/api/photos/{asset_id}/video")
 def video(asset_id: str, request: Request, db: Session = Depends(get_db), user: User = Depends(current_user)):
     """Stream a video from Immich, passing Range through so the player can seek."""
-    if not _ASSET_ID.match(asset_id):
-        raise HTTPException(400, "Invalid request")
+    _photo_id(db, user, asset_id)
     client = photo_service.client_for(db, user)
     db.close()  # a video streams for minutes: it must not keep a database connection meanwhile
     try:

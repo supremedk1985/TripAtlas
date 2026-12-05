@@ -26,6 +26,8 @@ class UserOut(BaseModel):
     locale: str
     can_see_live: bool
     has_immich_key: bool
+    # borrows the household's Immich key: sees only the photos of its trips, deletes none (services/photos.py)
+    photos_limited: bool = False
     tracker_ids: list[int]
     # changes whenever the picture changes (cache key for /api/users/{id}/avatar); None = no picture
     avatar_version: int | None = None

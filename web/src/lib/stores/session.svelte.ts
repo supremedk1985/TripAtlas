@@ -33,3 +33,5 @@ export function setUser(user: User | null) {
 export const isAdmin = () => session.user?.role === 'admin';
 export const isChild = () => session.user?.role === 'child';
 export const canEdit = () => !!session.user && session.user.role !== 'child';
+/** Deleting goes to Immich itself: only with an own Immich key (or as the administrator who set up the household's). */
+export const canDeletePhotos = () => canEdit() && !session.user?.photos_limited;

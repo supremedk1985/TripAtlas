@@ -11,7 +11,7 @@
 	import { camera, duration, exposure, fileSize, place, takenAt, type PhotoInfo } from '$lib/photoInfo';
 	import { i18n, t } from '$lib/i18n/index.svelte';
 	import { announceDeleted } from '$lib/photoDeleted.svelte';
-	import { canEdit } from '$lib/stores/session.svelte';
+	import { canDeletePhotos } from '$lib/stores/session.svelte';
 	import { confirmDialog } from '$lib/stores/dialog.svelte';
 
 	let {
@@ -285,7 +285,7 @@
 			{#if onexclude}
 				<button class="btn small exclude" onclick={() => ((showInfo = false), onexclude(id))}>🚫 {t('photo_not_in_trip')}</button>
 			{/if}
-			{#if canEdit()}
+			{#if canDeletePhotos()}
 				<button class="btn small danger exclude" onclick={deleteShown}>🗑 {t('delete_photo_button')}</button>
 				{#if deleteError}<p class="error small">{deleteError}</p>{/if}
 			{/if}

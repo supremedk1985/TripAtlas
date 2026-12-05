@@ -142,6 +142,8 @@ const de: Dictionary = {
 	style_light: 'Hell',
 	style_dark: 'Dunkel',
 	photos_unavailable: 'Fotos sind gerade nicht verfügbar (Immich nicht erreichbar).',
+	photos_limited_empty:
+		'Hier sind keine Fotos: Ohne eigenen Immich-Schlüssel siehst du nur die Fotos der Reisen, die du sehen darfst. Den Schlüssel trägst du unter Einstellungen → Profil ein.',
 	no_trips_title: 'Noch keine Reisen',
 	no_trips_text:
 		'Reisen erscheinen hier, sobald ein Tracker über Nacht von zu Hause weg war. Neue Positionen werden alle paar Minuten geholt, Importe sofort verarbeitet.',
@@ -213,7 +215,9 @@ const de: Dictionary = {
 	new_password: 'Neues Passwort',
 	own_immich_key: 'Eigener Immich-Zugang',
 	own_immich_key_hint:
-		'Freiwillig. Mit einem eigenen Immich-API-Schlüssel siehst du deine Fotos und die mit dir geteilten. Ohne wird der Schlüssel des Haushalts benutzt.',
+		'Freiwillig. Mit einem eigenen Immich-API-Schlüssel siehst du deine Fotos und die mit dir geteilten und kannst deine eigenen löschen. Ohne wird der Schlüssel des Haushalts benutzt.',
+	photos_limited_hint:
+		'Zurzeit nutzt du den Schlüssel des Haushalts: Du siehst die Fotos der Reisen, die du sehen darfst, und kannst keine Fotos löschen.',
 	stored_keep: '•••••• (gespeichert – leer lassen zum Behalten)',
 	api_key: 'API-Schlüssel',
 	video_hint: 'Videos können bei schwacher Verbindung ruckeln',
@@ -314,6 +318,8 @@ const de: Dictionary = {
 	sees_trackers: 'Sieht',
 	can_see_live: 'Darf Live-Positionen sehen',
 	child_hint: 'Kinder sehen eine vereinfachte Ansicht ohne Bearbeiten, mit kindgerechten Texten und nie, wo jemand gerade ist.',
+	user_photos_limited:
+		'Kein eigener Immich-Schlüssel: sieht nur die Fotos der Reisen, die ihm gezeigt werden, und kann keine Fotos löschen. Den eigenen Schlüssel trägt man unter Einstellungen → Profil ein.',
 	reset_password: 'Neues Passwort',
 	new_password_for: 'Neues Passwort für {name} (mindestens 8 Zeichen):',
 	password_too_short: 'Das Passwort muss mindestens 8 Zeichen lang sein.',

@@ -51,8 +51,9 @@ Eine Reise in der Liste oder ihre Linie auf der Karte antippen:
   Karte.
 - **Über diesen Ort** bei jeder Übernachtung: der Wikipedia-Text und Sehenswertes in der Nähe.
 - **Löschen**: Unter *i* im Foto steht **Löschen (auch in Immich)**. Nach zwei deutlichen Rückfragen wird das Foto oder
-  Video in Immich gelöscht – es liegt dort noch 30 Tage im Papierkorb. Löschen kann nur, wem es in Immich gehört;
-  Kinder sehen den Knopf nicht. Soll es nur aus der Reise verschwinden: *Gehört nicht zu dieser Reise*.
+  Video in Immich gelöscht – es liegt dort noch 30 Tage im Papierkorb. Löschen kann nur, wem es in Immich gehört, und
+  zwar aus einem Konto mit eigenem Immich-Schlüssel (oder als Administrator); Kinder und Konten, die den Schlüssel des
+  Haushalts nutzen, sehen den Knopf nicht. Soll es nur aus der Reise verschwinden: *Gehört nicht zu dieser Reise*.
 - **Notizen**: ein Text zur Reise und zu jeder Übernachtung – fett, kursiv, Listen, Links. Alle mit Zugriff sehen sie.
 - **Welche Fotos dazugehören**: Fotos kommen von selbst zur Reise, wenn sie zur selben Zeit in der Nähe des
   Fahrzeugs entstanden sind (bis 50 km, damit ein Ausflug vom Campingplatz mitzählt). Passt das nicht, nehmt sie
@@ -208,7 +209,8 @@ einige hundert MB). Das geht nur über HTTPS (oder `localhost`) – über einfac
 ## Eigene Einstellungen
 
 **Einstellungen → Profil**: dein Bild (wählen, im runden Rahmen zuschneiden oder entfernen), Name, Sprache,
-Passwort und auf Wunsch ein eigener Immich-Schlüssel (dann siehst du genau deine Fotos und die mit dir geteilten).
+Passwort und auf Wunsch ein eigener Immich-Schlüssel (dann siehst du genau deine Fotos und die mit dir geteilten und
+kannst deine eigenen löschen; ohne ihn siehst du die Fotos der Reisen, die du sehen darfst).
 Die Bilder der anderen Konten, etwa der Kinder, setzt der Administrator unter **Einstellungen → Benutzer**.
 
 ## Häufige Fragen
@@ -230,5 +232,11 @@ Status* einen Hinweis (TripAtlas kann das nur erkennen, wenn sein Immich-Schlüs
 zugeteilt sind. Kinder nie: Sie sehen Positionen und Fotos erst nach 6 Stunden und eine Reise erst, wenn sie vorbei
 ist. Wird ein Konto zum Kinderkonto gemacht, verliert es den Live-Zugang.
 
-**Wer sieht welche Fotos?** Alle, die den Immich-Schlüssel des Haushalts nutzen, sehen alle Fotos dieses Schlüssels;
-ein Konto mit eigenem Immich-Schlüssel (*Einstellungen → Profil*) sieht genau, was dieser Schlüssel darf.
+**Wer sieht welche Fotos?** Ein Konto mit eigenem Immich-Schlüssel (*Einstellungen → Profil*) sieht genau, was dieser
+Schlüssel darf. Der Administrator, der den Immich-Schlüssel des Haushalts im Assistenten eingetragen hat, sieht alles,
+was dieser Schlüssel darf. Alle anderen Konten leihen sich den Schlüssel des Haushalts und sehen nur die Fotos der
+Reisen, die sie sehen dürfen – während der Reise in der Nähe des Fahrzeugs entstanden, so wie die Reise sie zeigt, ohne
+das, was aus der Reise herausgenommen wurde. Fotos von zu Hause oder von Reisen der Fahrzeuge, die dem Konto nicht
+zugeteilt sind, bleiben verborgen, und ein solches Konto kann keine Fotos löschen. Das prüft der Server bei jedem Foto;
+ein Foto außerhalb dieser Reisen lässt sich also auch über seine Adresse nicht öffnen. Bleibt die Fotoebene der Karte
+deshalb leer, sagt die Karte das dazu.

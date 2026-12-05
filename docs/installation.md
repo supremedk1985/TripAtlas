@@ -58,7 +58,8 @@ TripAtlas needs a Traccar account that can **see** your devices. Recommended: a 
 3. Photos of partners you share with in Immich are included automatically.
 
 Each family member can later add **their own** key in their profile, then they see exactly their photos. Without
-one, everybody (including children) uses the household key from the wizard.
+one, the household key from the wizard is used: the administrator sees all its photos; everybody else (including
+children) only the photos of the trips they can see, and they cannot delete photos.
 
 ## 4. The setup wizard
 

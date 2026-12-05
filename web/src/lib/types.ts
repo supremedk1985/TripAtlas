@@ -10,6 +10,8 @@ export interface User {
 	locale: string;
 	can_see_live: boolean;
 	has_immich_key: boolean;
+	/** borrows the household's Immich key: sees only the photos of its trips and cannot delete photos */
+	photos_limited?: boolean;
 	tracker_ids: number[];
 	avatar_version: number | null;
 }

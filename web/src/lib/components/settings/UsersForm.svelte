@@ -103,6 +103,7 @@
 				{#if u.id !== session.user?.id}<button class="btn small danger" onclick={() => remove(u)}>{t('delete')}</button>{/if}
 			</div>
 			{#if u.role === 'child'}<p class="muted small hint">{t('child_hint')}</p>{/if}
+			{#if u.photos_limited}<p class="muted small hint">{t('user_photos_limited')}</p>{/if}
 		</li>
 	{/each}
 </ul>

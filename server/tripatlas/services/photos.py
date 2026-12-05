@@ -1,5 +1,9 @@
 """Immich access per user, with small in-memory caches (Immich is local and fast, but a map with 40,000 markers
-should not be fetched on every pan)."""
+should not be fetched on every pan).
+
+Who sees which photos: an account with its own Immich key sees what that key may see, and so does the administrator,
+who set up the household key. Every other account borrows the household key — it sees only the photos of the trips
+it may see (`visible_photos`) and cannot delete photos (`limited`)."""
 
 from __future__ import annotations
 
@@ -8,14 +12,15 @@ import threading
 import time
 from collections.abc import Callable
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..core.detection import DetectionSettings
 from ..core.geo import Point, ts_to_iso
 from ..core.photos import Photo, pick_cover, place_photos
-from ..db.models import Tracker, TripPhotoChoice, User
+from ..db.models import Role, Tracker, Trip, TripPhotoChoice, User
 from ..integrations.immich import ImmichClient, ImmichError
 from . import settings
 from .positions import load_points
@@ -23,6 +28,8 @@ from .secrets import decrypt
 
 _cache: dict[tuple, tuple[float, object]] = {}
 _lock = threading.Lock()
+# One lock per list being built: the first request builds it, the others wait for it instead of asking Immich again
+_building: dict[tuple, threading.Lock] = {}
 
 
 # How far back accounts without live access see (positions, ongoing trips, photos)
@@ -49,13 +56,24 @@ def cached[T](key: tuple, seconds: float, fetch: Callable[[], T]) -> T:
     return value
 
 
+def own_api_key(user: User | None) -> str | None:
+    """The user's personal Immich key; None without one (or when it cannot be decrypted any more)."""
+    if user is not None and user.immich_api_key:
+        return decrypt(user.immich_api_key) or None
+    return None
+
+
 def api_key_for(db: Session, user: User | None) -> str:
     """The user's own key if set, else the household key."""
-    if user is not None and user.immich_api_key:
-        key = decrypt(user.immich_api_key)
-        if key:
-            return key
-    return settings.immich(db).api_key
+    return own_api_key(user) or settings.immich(db).api_key
+
+
+def limited(user: User | None) -> bool:
+    """Does this account borrow the household's Immich key? Then it sees only the photos of the trips it may see and
+    cannot delete any: the household key usually belongs to one person's Immich account, with all of their photos —
+    also those taken at home, far from any trip. Not limited: the administrator (who set up that key and can change
+    it anyway) and accounts with their own Immich key. Children are read-only on top of this (auth/deps.py)."""
+    return user is not None and user.role != Role.admin and own_api_key(user) is None
 
 
 def client_for(db: Session, user: User | None) -> ImmichClient:
@@ -73,6 +91,13 @@ def key_id(db: Session, user: User | None) -> str:
 
 def markers(db: Session, user: User, span: tuple[float, float] | None = None) -> list[dict]:
     """Geotagged photos the user may see; with `span` (start, end) only those taken in that time."""
+    if limited(user):
+        return [
+            {"id": p.id, "lat": p.lat, "lon": p.lon, "city": p.city, "country": p.country}
+            for p in sorted(visible_photos(db, user).values(), key=lambda p: p.t)
+            # the photo layer shows where photos were taken: not positions estimated from the track
+            if p.has_gps and not p.estimated and (not span or span[0] <= p.t < span[1])
+        ]
     # Without live access a fresh photo would tell where someone is right now: only photos older than the live
     # delay (in steps of 10 minutes, so the cache still works)
     before = None if user.can_see_live else int((time.time() - LIVE_DELAY_S) // 600 * 600)
@@ -95,6 +120,15 @@ def markers(db: Session, user: User, span: tuple[float, float] | None = None) ->
 
 
 def photo_years(db: Session, user: User) -> dict[int, int]:
+    """Number of photos and videos per year."""
+    if limited(user):
+        tz = ZoneInfo(settings.household(db).timezone)
+        years: dict[int, int] = {}
+        for p in visible_photos(db, user).values():
+            y = datetime.fromtimestamp(p.t, tz).year
+            years[y] = years.get(y, 0) + 1
+        return years
+
     def fetch():
         with client_for(db, user) as c:
             return c.photo_years()
@@ -137,6 +171,76 @@ def tracker_photos(
         out = set(choice.excluded)
         photos = [p for p in photos if p.id not in out]
     return place_photos(points, photos, s, higher_priority_tracks(db, tracker, start, end))
+
+
+# How long the photo list of a limited account is kept (a changed trip or photo choice builds it anew at once)
+VISIBLE_S = 300
+
+
+def visible_photos(db: Session, user: User) -> dict[str, Photo]:
+    """Every photo of the trips this user may see, by id — exactly what those trips show: taken during the trip near
+    the vehicle, minus what the household took out of it (`tracker_photos`). Ongoing trips and the last hours are left
+    out for accounts without live access. This is everything a limited account may see (see `limited`)."""
+    tracker_ids = sorted(t.id for t in user.trackers)
+    before = None if user.can_see_live else int((time.time() - LIVE_DELAY_S) // 600 * 600)
+    where = [Trip.tracker_id.in_(tracker_ids)]
+    if not user.can_see_live:
+        where.append(Trip.ongoing.is_(False))
+    # The trips as they are now: a recomputation that adds, moves or removes one, or a tracker given to or taken from
+    # the account, builds the list anew (other changes, e.g. a new photo priority, show within VISIBLE_S)
+    shape = tuple(
+        db.execute(
+            select(func.count(), func.max(Trip.id), func.sum(Trip.start), func.sum(Trip.end)).where(*where)
+        ).one()
+    )
+
+    def build() -> dict[str, Photo]:
+        from .trips import tracker_settings  # services/trips.py imports this module
+
+        base = settings.household(db).detection()
+        trackers = {t.id: t for t in user.trackers}
+        out: dict[str, Photo] = {}
+        for trip in db.scalars(select(Trip).where(*where).order_by(Trip.start)):
+            tracker = trackers[trip.tracker_id]
+            s = tracker_settings(tracker, base)
+            if s is None:  # the household is not set up (no home): there are no trips to show either
+                break
+            pts = load_points(db, trip.tracker_id, trip.start, trip.end)
+            placed, _ = tracker_photos(db, user, tracker, pts, trip.start, trip.end, s)
+            out.update((p.id, p) for p in placed if before is None or p.t < before)
+        return out
+
+    return _build_once(db, ("visible", user.id, before, shape), VISIBLE_S, build)
+
+
+def may_see(db: Session, user: User, asset_id: str) -> bool:
+    """May this user open this photo? Accounts that are not limited: always — Immich answers for their key."""
+    return not limited(user) or asset_id in visible_photos(db, user)
+
+
+def forget_visible() -> None:
+    """After the household changed which photos belong to a trip: limited accounts see the change at once."""
+    with _lock:
+        for k in [k for k in _cache if k[0] == "visible"]:
+            del _cache[k]
+
+
+def _build_once[T](db: Session, key: tuple, seconds: float, build: Callable[[], T]) -> T:
+    """Like `cached`, but a list that takes many Immich queries is built by one request only; the others wait for it
+    — without a database connection: an overview asks for dozens of photos at once, and each waiting request holding
+    one would empty the pool (see api/photos.py, thumbnail)."""
+    with _lock:
+        hit = _cache.get(key)
+        if hit and time.time() - hit[0] < seconds:
+            return hit[1]  # type: ignore[return-value]
+        building = _building.setdefault(key, threading.Lock())
+    db.commit()  # hand the connection back while waiting
+    with building:
+        try:
+            return cached(key, seconds, build)
+        finally:
+            with _lock:
+                _building.pop(key, None)
 
 
 def photo_choice(db: Session, tracker_id: int, start: float, s: DetectionSettings) -> TripPhotoChoice | None:

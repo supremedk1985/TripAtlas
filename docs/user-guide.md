@@ -51,8 +51,9 @@ Tap a trip in the list or its line on the map:
 - **Timeline**: drives and overnight stays in order, with their photos. Tap an entry to show it on the map.
 - **About this place** on every stay: the Wikipedia summary and sights nearby.
 - **Delete**: under *i* in a photo, **Delete (also in Immich)**. After two clear questions the photo or video is
-  deleted in Immich — it stays in Immich's trash for 30 days. Only its owner in Immich can delete it; children do
-  not see the button. To take it out of the trip only: *Does not belong to this trip*.
+  deleted in Immich — it stays in Immich's trash for 30 days. Only its owner in Immich can delete it, from an account
+  with its own Immich key (or the administrator's); children and accounts that use the household key do not see the
+  button. To take it out of the trip only: *Does not belong to this trip*.
 - **Notes**: a text for the trip and for every stay — bold, italic, lists, links. Everybody with access sees them.
 - **Which photos belong**: photos join a trip on their own when they were taken near the vehicle at that time
   (within 50 km, so a day trip from the campsite counts). When that is wrong, take them out: **We were not there –
@@ -203,7 +204,8 @@ This needs HTTPS (or `localhost`): over plain `http://` browsers do not allow it
 ## Your settings
 
 **Settings → Profile**: your picture (choose one, crop it in the round frame, or remove it), name, language,
-password, and optionally your own Immich API key (then you see exactly your photos and those shared with you).
+password, and optionally your own Immich API key (then you see exactly your photos and those shared with you, and
+can delete your own; without one you see the photos of the trips you can see).
 Administrators set the pictures of the other accounts, for example the children's, under **Settings → Users**.
 
 ## Questions
@@ -225,5 +227,10 @@ belongs to an Immich administrator).
 given. Children never: they see positions and photos only after a delay of 6 hours, and a trip only once it is
 over. Making an account a child takes live access away.
 
-**Who can see which photos?** Everyone who uses the household's Immich key sees all photos of that key; an account
-with its own Immich key (*Settings → Profile*) sees exactly what that key may see.
+**Who can see which photos?** An account with its own Immich key (*Settings → Profile*) sees exactly what that key
+may see. The administrator, who entered the household's Immich key in the setup, sees everything that key may see.
+Every other account borrows the household key and sees only the photos of the trips it can see — taken during the
+trip near the vehicle, just as the trip shows them, without what was taken out of the trip. Photos from home, or
+from trips of vehicles the account was not given, stay hidden, and such an account cannot delete photos. The server
+checks this for every photo, so a photo outside those trips cannot be opened by its address either. When the photo
+layer of the map stays empty for that reason, the map says so.

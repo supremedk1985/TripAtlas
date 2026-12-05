@@ -21,6 +21,7 @@ from ..auth.security import (
 from ..config import get_config
 from ..db.models import Role, User
 from ..db.session import get_db
+from ..services import photos as photo_service
 from ..services.secrets import encrypt
 from .schemas import LOCALES, UserOut
 
@@ -36,6 +37,7 @@ def user_out(u: User) -> UserOut:
         locale=u.locale,
         can_see_live=u.can_see_live,
         has_immich_key=bool(u.immich_api_key),
+        photos_limited=photo_service.limited(u),
         tracker_ids=[t.id for t in u.trackers],
         avatar_version=int(u.avatar_updated.timestamp()) if u.avatar_updated else None,
     )

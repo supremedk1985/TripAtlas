@@ -76,6 +76,7 @@
 
 <h4>{t('own_immich_key')}</h4>
 <p class="muted">{t('own_immich_key_hint')}</p>
+{#if session.user?.photos_limited}<p class="muted small">{t('photos_limited_hint')}</p>{/if}
 <form class="row" onsubmit={(e) => (e.preventDefault(), send({ immich_api_key: immichKey }).then(() => (immichKey = '')))}>
 	<input type="password" bind:value={immichKey} placeholder={session.user?.has_immich_key ? t('stored_keep') : t('api_key')} autocomplete="off" />
 	<button class="btn">{t('save')}</button>

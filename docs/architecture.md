@@ -27,6 +27,11 @@
    `integrations/` — when Immich changes its API, that is the one file to fix.
 5. **Photos are not copied.** The web UI loads thumbnails through `/api/photos/{id}/thumbnail`, which proxies Immich
    with the user's own key (or the household key). TripAtlas stores only counts and the cover photo id.
+   **Borrowing the household key limits an account to its trips** (`services/photos.py`: `limited`,
+   `visible_photos`): without an own key, every account except the administrator sees only the photos its visible
+   trips show (same rule as the trip view, `tracker_photos`), and cannot delete photos. Every photo endpoint checks the
+   asset id against that list *before* any cache and answers 404 outside it; the map layer, *Where I've been* and the
+   video marks are built from it.
 6. **Security in the API, not the UI.** Role checks happen in `auth/deps.py` and in every endpoint; the children's
    interface is a convenience, the protection is that the API refuses changes and hides live data
    (`tests/test_api.py` locks this in).

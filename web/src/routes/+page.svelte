@@ -156,9 +156,10 @@
 		[trackers, trips] = await Promise.all([api.get<Tracker[]>('/api/trackers'), api.get<TripSummary[]>('/api/trips')]);
 		loaded = true;
 		if (!trips.length) watchFirstSync();
-		api.get<{ markers: [string, number, number][]; error?: string }>('/api/photos/markers').then((r) => {
+		api.get<{ markers: [string, number, number][]; limited?: boolean; error?: string }>('/api/photos/markers').then((r) => {
 			allMarkers = r.markers;
-			photoNote = r.error ? t('photos_unavailable') : '';
+			// an empty photo layer says why: Immich away, or an account that sees only the photos of its trips
+			photoNote = r.error ? t('photos_unavailable') : r.limited && !r.markers.length ? t('photos_limited_empty') : '';
 		});
 		// Tracks for the overview, newest first so the recent trips appear quickly.
 		for (const tr of trips) {
