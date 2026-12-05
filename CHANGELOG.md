@@ -6,6 +6,8 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
 ## [Unreleased]
 
 ### Changed
+- **The API documentation (`/api/docs`, `/api/openapi.json`) is off by default.** It listed every endpoint to anyone
+  who could reach the server. Set `TRIPATLAS_API_DOCS=true` to serve it (for development)
 - **Photos without an own Immich key are limited to the account's trips.** An account that borrows the household's
   Immich key (every account except the administrator, unless it has its own key) sees only the photos of the trips it
   may see — on the map, in *Where I've been* and in the viewer — and cannot delete photos. Before, it saw every

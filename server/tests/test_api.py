@@ -784,3 +784,29 @@ def test_the_same_ride_with_and_without_milliseconds_is_one_ride(client):
     assert again["added"] == 0 and again["skipped"] == first["added"]
     # an app that cuts the seconds off instead of rounding: 20:00:02.6 becomes 20:00:02, not :03
     assert up(gpx(False, shift=1))["added"] == 0, "a second off is still the same point"
+
+
+def test_api_docs_off_by_default(client):
+    # The interactive API documentation lists every endpoint; it is only served when TRIPATLAS_API_DOCS is set
+    assert client.get("/api/docs").status_code == 404
+    assert client.get("/api/openapi.json").status_code == 404
+    assert client.get("/api/health").status_code == 200
+
+
+def test_api_docs_on_request(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from tripatlas import config
+
+    monkeypatch.setenv("TRIPATLAS_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("TRIPATLAS_WEB_DIR", "")
+    monkeypatch.setenv("TRIPATLAS_API_DOCS", "true")
+    config.get_config.cache_clear()
+    try:
+        from tripatlas.main import create_app
+
+        with TestClient(create_app(start_jobs=False)) as c:
+            assert c.get("/api/docs").status_code == 200
+            assert "/api/health" in c.get("/api/openapi.json").json()["paths"]
+    finally:
+        config.get_config.cache_clear()

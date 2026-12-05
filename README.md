@@ -79,6 +79,7 @@ Almost everything is configured in the web UI (*Settings*). Environment variable
 | `TRIPATLAS_DATABASE_URL` | SQLite in the data dir | SQLAlchemy URL; only SQLite is tested so far |
 | `TRIPATLAS_SECRET_KEY` | generated into `secret.key` | encrypts stored Traccar/Immich credentials |
 | `TRIPATLAS_SECURE_COOKIES` | `false` | `true` behind HTTPS |
+| `TRIPATLAS_API_DOCS` | `false` | `true` serves the API documentation at `/api/docs` |
 | `TRIPATLAS_SYNC_INTERVAL_MINUTES` | `5` | how often Traccar is polled |
 | `TRIPATLAS_SESSION_DAYS` | `30` | web sign-in lifetime |
 | `TRIPATLAS_BACKUP_KEEP` | `7` | daily database snapshots kept in `data/backups/` (0 = off) |

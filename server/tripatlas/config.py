@@ -19,6 +19,9 @@ class Config(BaseSettings):
     database_url: str = ""
     # Set to true behind HTTPS so session cookies are only sent over TLS.
     secure_cookies: bool = False
+    # Interactive API documentation at /api/docs and /api/openapi.json. Off by default: it lists every endpoint to
+    # anyone who can reach the server; turn it on for development.
+    api_docs: bool = False
     session_days: int = 30
     sync_interval_minutes: int = 5
     # Directory with the built web UI (served at /). Empty: API only.

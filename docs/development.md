@@ -9,7 +9,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 TRIPATLAS_DATA_DIR=./data .venv/bin/uvicorn tripatlas.main:app --reload --port 8097
 ```
 
-API documentation (OpenAPI) is served at `http://localhost:8097/api/docs`.
+API documentation (OpenAPI) is served at `http://localhost:8097/api/docs` when `TRIPATLAS_API_DOCS=true` is set
+(off by default).
 
 ### Database changes
 

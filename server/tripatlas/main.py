@@ -40,8 +40,8 @@ def create_app(start_jobs: bool = True) -> FastAPI:
         title="TripAtlas",
         version=__version__,
         lifespan=lifespan if start_jobs else None,
-        docs_url="/api/docs",
-        openapi_url="/api/openapi.json",
+        docs_url="/api/docs" if cfg.api_docs else None,
+        openapi_url="/api/openapi.json" if cfg.api_docs else None,
         redoc_url=None,
     )
 
